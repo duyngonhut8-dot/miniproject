@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Một câu chuyện nhỏ</title>
+
+<style>
+:root{
+  --bg1: linear-gradient(135deg,#e0c3fc,#8ec5fc);
+  --bg2: linear-gradient(135deg,#c2ffd8,#465efb);
+  --yes: linear-gradient(270deg,#ff9a9e,#fad0c4,#ffdde1);
+  --no: linear-gradient(135deg,#2c3e50,#000);
+}
+
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-family:Arial,sans-serif;
+  background:var(--bg1);
+  transition:background 1s ease;
+  overflow:hidden;
+}
+
+/* nền động */
+.animate-bg{
+  background-size:400% 400%!important;
+  animation:bgmove 10s ease infinite;
+}
+@keyframes bgmove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.box{
+  width:90%;
+  max-width:380px;
+  background:#fff;
+  padding:25px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,.2);
+  animation:fadeUp .8s ease;
+  position:relative;
+}
+
+@keyframes fadeUp{
+  from{opacity:0; transform:translateY(30px);}
+  to{opacity:1; transform:translateY(0);}
+}
+
+.text{
+  white-space:pre-line;
+  line-height:1.7;
+  min-height:140px;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin-top:15px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+
+button{
+  padding:14px 20px;
+  border:none;
+  border-radius:50%;
+  font-size:22px;
+  cursor:pointer;
+  transition:.2s;
+}
+button:hover{transform:scale(1.15)}
+
+.yes{background:#ff6f91;color:#fff;margin-right:25px;}
+.no{background:#555;color:#fff;}
+
+.center{text-align:center;margin-top:20px}
+
+/* DEV */
+.dev{
+  position:absolute;
+  bottom:10px;
+  right:14px;
+  font-size:18px;
+  opacity:.5;
+  cursor:pointer;
+}
+.dev:hover{opacity:1}
+
+/* HEART */
+.heart{
+  position:fixed;
+  bottom:-20px;
+  font-size:22px;
+  animation:fly 3s linear forwards;
+}
+@keyframes fly{
+  from{transform:translateY(0);opacity:1}
+  to{transform:translateY(-600px);opacity:0}
+}
+
+/* BROKEN */
+.broken{
+  position:fixed;
+  top:30%;
+  font-size:40px;
+  animation:fall 3s ease forwards;
+}
+@keyframes fall{
+  from{transform:translateY(0);opacity:1}
+  to{transform:translateY(350px);opacity:0}
+}
+</style>
+</head>
+
+<body>
+
+<!-- MINI SCREEN -->
+<div id="miniScreen" style="
+position:fixed;inset:0;
+background:rgba(0,0,0,.6);
+display:flex;
+justify-content:center;
+align-items:center;
+z-index:9999;">
+  <div style="
+  width:85%;
+  max-width:360px;
+  background:#fff;
+  border-radius:15px;
+  padding:20px;
+  position:relative;
+  text-align:center;">
+    <div onclick="dongMini()" style="
+    position:absolute;top:10px;right:14px;
+    font-size:20px;cursor:pointer;">✖</div>
+
+    <h3>🔔 Thông báo</h3>
+    <p style="font-size:14px">
+      Trang web này chỉ dành cho một người duy nhất.<br>
+      Vui lòng không chia sẻ link.
+    </p>
+
+    <div id="adminBtn" style="
+    margin-top:15px;
+    font-size:18px;
+    opacity:.4;
+    cursor:pointer;">@</div>
+  </div>
+</div>
+
+<div class="box">
+  <div id="noiDung" class="text"></div>
+
+  <div id="p1">
+    <input id="ten" placeholder="Nhập tên của bạn">
+    <div class="center">
+      <button onclick="vaoCauHoi()">OK</button>
+    </div>
+  </div>
+
+  <div id="p2" class="center" style="display:none;">
+    <button class="yes" onclick="ketQua(true)">💓</button>
+    <button class="no" onclick="ketQua(false)">💔</button>
+  </div>
+
+  <div class="dev" id="dev">@</div>
+</div>
+
+<script>
+const textBox=document.getElementById("noiDung");
+let tocDo=30,clickDev=0;
+const matKhau="27112009";
+
+/* ===== MINI SCREEN ===== */
+function dongMini(){
+  document.getElementById("miniScreen").style.display="none";
+  kiemTraThietBi();
+}
+
+document.getElementById("adminBtn").onclick=()=>{
+  let mk=prompt("Administrator password:");
+  if(mk==="271109"){
+    localStorage.setItem("isAdmin","1");
+    alert("ADMIN MODE");
+    document.getElementById("miniScreen").style.display="none";
+  }
+};
+
+/* ===== TYPE ===== */
+function typeText(text,cb){
+  let i=0;
+  textBox.innerHTML="";
+  let t=setInterval(()=>{
+    textBox.innerHTML+=text.charAt(i);
+    i++;
+    if(i===text.length){
+      clearInterval(t);
+      if(cb)cb();
+    }
+  },tocDo);
+}
+
+/* ===== START ===== */
+khoiDong();
+function khoiDong(){
+  document.body.style.background="var(--bg1)";
+  document.body.classList.remove("animate-bg");
+  document.getElementById("p1").style.display="block";
+  document.getElementById("p2").style.display="none";
+  typeText(
+    "Hello cô gái xinh đẹp trước màn hình 💙\n"+
+    "Xin hỏi bạn tên là gì nhỉ?"
+  );
+}
+
+/* ===== QUESTION ===== */
+function vaoCauHoi(){
+  let ten=document.getElementById("ten").value.trim();
+  if(!ten)return alert("Bạn chưa nhập tên 🙂");
+
+  document.getElementById("p1").style.display="none";
+  document.body.style.background="var(--bg2)";
+  document.body.classList.add("animate-bg");
+
+  let cauHoi=
+    "Chào "+ten+".\n\n"+
+    "Nếu như anh nói anh thích em,\n"+
+    "dù anh không bằng người cũ của em\n"+
+    "nhưng anh sẽ ráng để bản thân tốt hơn người cũ của em.\n\n"+
+    "Và thêm một điều nữa,\n"+
+    "dù chỉ mới gặp nhau thôi,\n"+
+    "yêu qua vài dòng tin nhắn nghe có vẻ xàm,\n"+
+    "nhưng chuyện đó có thật ấy.\n\n"+
+    "Nếu như anh nói anh thích em,\n"+
+    "anh muốn được yêu em,\n"+
+    "tuy anh không có điều kiện\n"+
+    "nhưng cũng không phải báo thủ,\n"+
+    "thì liệu em có đồng ý không?";
+
+  typeText(cauHoi,()=>{
+    document.getElementById("p2").style.display="block";
+  });
+}
+
+/* ===== EFFECT ===== */
+function taoTim(){
+  let h=document.createElement("div");
+  h.className="heart";
+  h.innerHTML="💖";
+  h.style.left=Math.random()*100+"vw";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),3000);
+}
+
+function taoVoTim(){
+  let b=document.createElement("div");
+  b.className="broken";
+  b.innerHTML="💔";
+  b.style.left=Math.random()*80+10+"vw";
+  document.body.appendChild(b);
+  setTimeout(()=>b.remove(),3000);
+}
+
+/* ===== RESULT ===== */
+function ketQua(dy){
+  document.getElementById("p2").style.display="none";
+
+  if(localStorage.getItem("isAdmin")!=="1"){
+    localStorage.setItem("daTraLoi","1");
+  }
+
+  if(dy){
+    document.body.style.background="var(--yes)";
+    document.body.classList.add("animate-bg");
+
+    let i=setInterval(taoTim,250);
+    setTimeout(()=>clearInterval(i),10000);
+
+    typeText(
+      "Anh cảm ơn em vì đã đồng ý.\n\n"+
+      "Anh thật sự rất hạnh phúc vì em đã đồng ý với lời tỏ tình của anh.\n\n"+
+      "Vậy thì nếu như đã đồng ý rồi,\n"+
+      "tại sao lại không nhắn cho anh nhỉ :33"
+    );
+  }else{
+    document.body.style.background="var(--no)";
+    let j=setInterval(taoVoTim,400);
+    setTimeout(()=>clearInterval(j),3000);
+
+    typeText(
+      "Thank you for your answer and for testing my project.\n"+
+      "Have a nice day!"
+    );
+  }
+}
+
+/* ===== LOCK ===== */
+function kiemTraThietBi(){
+  if(
+    localStorage.getItem("daTraLoi")==="1" &&
+    localStorage.getItem("isAdmin")!=="1"
+  ){
+    document.body.innerHTML=`
+    <div style="
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    font-family:Arial;
+    background:#000;
+    color:#fff;">
+      <div>
+        <h2>🔒 Link đã được sử dụng</h2>
+        <p>Trang web này chỉ mở được một lần.</p>
+      </div>
+    </div>`;
+  }
+}
+
+/* ===== DEV RESET ===== */
+document.getElementById("dev").onclick=()=>{
+  clickDev++;
+  if(clickDev===5){
+    let mk=prompt("Dev password:");
+    if(mk===matKhau){
+      localStorage.clear();
+      khoiDong();
+      alert("RESET OK");
+    }
+    clickDev=0;
+  }
+};
+</script>
+
+</body>
+</html>
